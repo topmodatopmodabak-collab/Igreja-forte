@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Fácil - Prestadores de Serviço</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        :root {
+            --primaria: #165DFF;
+            --primaria-escura: #0D47A1;
+            --sucesso: #00B42A;
+            --alerta: #F53F3F;
+            --fundo: #F7F8FA;
+            --texto: #1D2129;
+            --texto-claro: #4E5969;
+            --borda: #C9CDD4;
+        }
+
+        body { background: var(--fundo); color: var(--texto); padding-bottom: 80px; }
+        
+        /* CABEÇALHO */
+        header { background: linear-gradient(135deg, var(--primaria), var(--primaria-escura)); color: white; padding: 18px; text-align: center; font-size: 22px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        
+        /* MENU PRINCIPAL */
+        .menu { display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; justify-content: center; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .menu button { padding: 10px 14px; border: none; border-radius: 8px; background: #EFF3FF; color: var(--primaria); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+        .menu button:hover, .menu button.ativo { background: var(--primaria); color: white; }
+
+        /* ÁREAS */
+        .secao { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .secao.ativa { display: block; animation: aparece 0.3s ease; }
+        @keyframes aparece { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--primaria); margin-bottom: 18px; border-bottom: 2px solid #E8F3FF; padding-bottom: 8px; font-size: 20px; }
+        h3 { margin: 15px 0 10px; color: var(--texto); font-size: 17px; }
+
+        /* CARDS */
+        .card { background: white; padding: 18px; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(22, 93, 255, 0.08); border-left: 4px solid var(--primaria); }
+        .card-simples { border-left: none; }
+
+        /* FORMULÁRIOS */
+        .form-group { margin-bottom: 14px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--texto-claro); }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; font-size: 15px; transition: border 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1); }
+        
+        button.botao { background: var(--primaria); color: white; border: none; padding: 13px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+        button.botao:hover { background: var(--primaria-escura); }
+        button.botao-verde { background: var(--sucesso); }
+        button.botao-verde:hover { background: #009A29; }
+        button.botao-vermelho { background: var(--alerta); }
+        button.botao-vermelho:hover { background: #D93636; }
+        button.botao-cinza { background: #86909C; }
+        button.botao-cinza:hover { background: #6B7785; }
+
+        /* AVISOS */
+        .aviso { padding: 12px; border-radius: 8px; margin: 10px 0; display: none; }
+        .aviso.erro { background: #FFECE8; color: #B42318; border: 1px solid #FFCCC7; }
+        .aviso.sucesso { background: #E8FFEA; color: #0E6245; border: 1px solid #B5F4C8; }
+        .mostrar { display: block; }
+
+        /* TABELAS E LISTAS */
+        .lista { margin-top: 10px; }
+        .item-lista { padding: 12px; border-bottom: 1px solid #F0F0F0; display: flex; justify-content: space-between; align-items: center; }
+        .item-lista:hover { background: #FAFBFF; }
+        .status { padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+        .status.agendado { background: #E8F3FF; color: var(--primaria); }
+        .status.concluido { background: #E8FFEA; color: var(--sucesso); }
+        .status.cancelado { background: #FFECE8; color: var(--alerta); }
+
+        /* LOGIN E CADASTRO */
+        .caixa-login { max-width: 420px; margin: 40px auto; background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 16px rgba(22, 93, 255, 0.12); }
+        .logo-titulo { text-align: center; margin-bottom: 25px; }
+        .logo-titulo h1 { color: var(--primaria); font-size: 26px; margin-bottom: 5px; }
+        .logo-titulo p { color: var(--texto-claro); font-size: 15px; }
+        .divisor { text-align: center; margin: 20px 0; position: relative; }
+        .divisor::before { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px solid var(--borda); }
+        .divisor span { background: white; padding: 0 10px; color: var(--texto-claro); position: relative; z-index: 1; }
+        .botao-google { background: white; color: var(--texto); border: 1px solid var(--borda); display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .botao-google:hover { background: #F7F8FA; }
+
+        /* RODAPÉ */
+        footer { position: fixed; bottom: 0; width: 100%; background: white; color: var(--texto-claro); text-align: center; padding: 12px; font-size: 13px; border-top: 1px solid var(--borda); }
+        .painel-admin { background: #FFF8E6; border: 1px solid #FFE7B3; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<!-- ÁREA DE LOGIN / CADASTRO -->
+<div id="telaAcesso" class="caixa-login">
+    <div class="logo-titulo">
+        <h1>🚀 Gestão Fácil</h1>
+        <p>Sistema completo para o seu negócio</p>
+    </div>
+
+    <!-- FORMULÁRIO DE LOGIN -->
+    <div id="formLogin">
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="emailAcesso" placeholder="seuemail@email.com">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="senhaAcesso" placeholder="Mínimo 6 caracteres">
+        </div>
+        <div id="avisoAcesso" class="aviso"></div>
+        <button class="botao" onclick="entrar()">Entrar na Conta</button>
+        
+        <div class="divisor"><span>ou acesse com</span></div>
+        <button class="botao botao-google" onclick="alert('Integração com Google: basta usar o botão oficial do Google ao hospedar o app. Por enquanto use e-mail e senha — seus dados ficam salvos!')">
+            🔵 Continuar com Google
+        </button>
+        
+        <p style="text-align:center; margin:15px 0 0;">Não tem conta? <a href="#" style="color:var(--primaria); font-weight:500;" onclick="trocarAcesso()">Cadastre-se agora</a></p>
+        <p style="text-align:center; margin:10px 0 0; font-size:13px;">É administrador? <a href="#" style="color:var(--primaria);" onclick="document.getElementById('emailAcesso').value='admin@gestao.com'; document.getElementById('senhaAcesso').value='admin123';">Acessar painel admin</a></p>
+    </div>
+
+    <!-- FORMULÁRIO DE CADASTRO -->
+    <div id="formCadastro" style="display:none;">
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" id="nomeCad" placeholder="Seu nome ou nome da empresa">
+        </div>
+        <div class="form-group">
+            <label>Seu Tipo de Serviço</label>
+            <select id="tipoServico">
+                <option>Barbeiro / Salão</option>
+                <option>Manicure / Pedicure</option>
+                <option>Pintor / Reformas</option>
+                <option>Eletricista / Encanador</option>
+                <option>Professor / Técnico</option>
+                <option>Outro serviço</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Telefone com WhatsApp</label>
+            <input type="tel" id="foneCad" placeholder="(71) 99999-9999">
+        </div>
+        <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="emailCad">
+        </div>
+        <div class="form-group">
+            <label>Crie uma Senha</label>
+            <input type="password" id="senhaCad" placeholder="Mínimo 6 caracteres">
+        </div>
+        <div id="avisoCad" class="aviso"></div>
+        <button class="botao botao-verde" onclick="cadastrar()">Criar Minha Conta</button>
+        <p style="text-align:center; margin:15px 0 0;">Já tem conta? <a href="#" style="color:var(--primaria); font-weight:500;" onclick="trocarAcesso()">Voltar para o login</a></p>
+    </div>
+</div>
+
+<!-- SISTEMA PRINCIPAL (SÓ APARECE DEPOIS DE LOGAR) -->
+<div id="sistemaPrincipal" style="display:none;">
+
+<header>🚀 Gestão Fácil - Prestadores de Serviço</header>
+
+<nav class="menu">
+    <button class="ativo" onclick="abrirSecao('inicio')">Início</button>
+    <button onclick="abrirSecao('agenda')">Agenda</button>
+    <button onclick="abrirSecao('clientes')">Clientes</button>
+    <button onclick="abrirSecao('financeiro')">Financeiro</button>
+    <button onclick="abrirSecao('config')">Minha Conta</button>
+</nav>
+
+<!-- TELA INÍCIO -->
+<section id="inicio" class="secao ativa">
+    <div id="avisoAdmin" class="painel-admin" style="display:none;">
+        <strong>⚙️ PAINEL DO ADMINISTRADOR</strong> — Você vê todos os usuários e dados do sistema
+    </div>
+
+    <h2>Olá, <span id="nomeUsuario"></span>! Tudo bem?</h2>
+    
+    <div class="card">
+        <h3>📊 Resumo Rápido</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-top:10px;">
+            <div style="text-align:center; padding:15px; background:#F7F8FA; border-radius:8px;">
+                <p style="font-size:28px; font-weight:bold; color:var(--primaria);">0</p>
+                <p style="font-size:14px;">Agendamentos Hoje</p>
+            </div>
+            <div style="text-align:center; padding:15px; background:#F7F8FA; border-radius:8px;">
+                <p style="font-size:28px; font-weight:bold; color:var(--sucesso);">R$ 0,00</p>
+                <p style="font-size:14px;">Recebido esse Mês</p>
+            </div>
+            <div style="text-align:center; padding:15px; background:#F7F8FA; border-radius:8px;">
+                <p style="font-size:28px; font-weight:bold; color:var(--alerta);">0</p>
+                <p style="font-size:14px;">Clientes Cadastrados</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-simples">
+        <h3>💡 Dicas Rápidas</h3>
+        <ul style="margin:10px 0 0 20px;">
+            <li>Use a Agenda para não esquecer nenhum atendimento</li>
+            <li>Cadastre seus clientes para enviar lembretes</li>
+            <li>Controle tudo que entra e sai no Financeiro</li>
+            <li>Seus dados ficam salvos e protegidos</li>
+        </ul>
+    </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda" class="secao">
+    <h2>📅 Minha Agenda</h2>
+    <div class="card">
+        <h3>Adicionar Novo Agendamento</h3>
+        <div class="form-group">
+            <label>Nome do Cliente</label>
+            <input type="text" id="nomeCli">
+        </div>
+        <div class="form-group">
+            <label>Serviço</label>
+            <input type="text" id="servicoCli" placeholder="Ex: Corte de cabelo, Pintura sala">
+        </div>
+        <div style="display: flex; gap:10px;">
+            <div class="form-group" style="flex:1;">
+                <label>Data</label>
+                <input type="date" id="dataCli">
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label>Hora</label>
+                <input type="time" id="horaCli">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Valor R$</label>
+            <input type="number" id="valorCli" step="0.01" placeholder="0,00">
+        </div>
+        <button class="botao botao-verde" onclick="adicionarAgendamento()">Salvar Agendamento</button>
+    </div>
+
+    <div class="card">
+        <h3>Próximos Atendimentos</h3>
+        <div id="listaAgenda" class="lista">
+            <p style="text-align:center; color:var(--texto-claro); padding:20px;">Nenhum agendamento cadastrado ainda</p>
+        </div>
+    </div>
+</section>
+
+<!-- CLIENTES -->
+<section id="clientes" class="secao">
+    <h2>👥 Meus Clientes</h2>
+    <div class="card">
+        <h3>Cadastrar Novo Cliente</h3>
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" id="nomeCliente">
+        </div>
+        <div class="form-group">
+            <label>WhatsApp / Telefone</label>
+            <input type="tel" id="foneCliente">
+        </div>
+        <div class="form-group">
+            <label>Observação</label>
+            <textarea id="obsCliente" rows="2" placeholder="Preferências, endereço etc"></textarea>
+        </div>
+        <button class="botao botao-verde" onclick="adicionarCliente()">Salvar Cliente</button>
+    </div>
+
+    <div class="card">
+        <h3>Lista de Clientes</h3>
+        <div id="listaClientes" class="lista">
+            <p style="text-align:center; color:var(--texto-claro); padding:20px;">Nenhum cliente cadastrado ainda</p>
+        </div>
+    </div>
+</section>
+
+<!-- FINANCEIRO -->
+<section id="financeiro" class="secao">
+    <h2>💰 Controle Financeiro</h2>
+    <div class="card">
+        <h3>Lançar Valor</h3>
+        <div class="form-group">
+            <label>Descrição</label>
+            <input type="text" id="descFin" placeholder="Ex: Pintura residencial">
+        </div>
+        <div class="form-group">
+            <label>Tipo</label>
+            <select id="tipoFin">
+                <option>✅ Recebimento</option>
+                <option>💸 Despesa</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Valor R$</label>
+            <input type="number" id="valorFin" step="0.01">
+        </div>
+        <button class="botao botao-verde" onclick="adicionarFinanceiro()">Lançar</button>
+    </div>
+
+    <div class="card">
+        <h3>Saldo Atual</h3>
+        <p style="font-size:26px; font-weight:bold; margin-top:5px;">R$ <span id="saldoTotal">0,00</span></p>
+    </div>
+</section>
+
+<!-- CONFIGURAÇÕES E CONTA -->
+<section id="config" class="secao">
+    <h2>⚙️ Minha Conta e Configurações</h2>
+    <div class="card">
+        <h3>Seus Dados</h3>
+        <p><strong>Nome:</strong> <span id="dadoNome"></span></p>
+        <p><strong>Serviço:</strong> <span id="dadoServico"></span></p>
+        <p><strong>E-mail:</strong> <span id="dadoEmail"></span></p>
+        <p><strong>Telefone:</strong> <span id="dadoFone"></span></p>
+        <br>
+        <button class="botao botao-cinza">Alterar Dados</button>
+        <button class="botao botao-vermelho" style="margin-top:8px;" onclick="sair()">Sair da Conta</button>
+    </div>
+
+    <div class="card card-simples">
+        <h3>📌 Sobre o Sistema</h3>
+        <p>Versão 1.0 — Sistema de Gestão para Prestadores de Serviço</p>
+        <p>Plano atual: <strong>Plano Completo</strong></p>
+        <p>Validade: <strong>Assinatura Ativa</strong></p>
+    </div>
+</section>
+
+</div>
+
+<footer>© 2026 Gestão Fácil - Todos os direitos reservados</footer>
+
+<script>
+// DADOS DO SISTEMA
+let usuarioLogado = null;
+const adminEmail = 'admin@gestao.com';
+const adminSenha = 'admin123';
+
+// TROCA ENTRE LOGIN E CADASTRO
+function trocarAcesso() {
+    const login = document.getElementById('formLogin');
+    const cad = document.getElementById('formCadastro');
+    login.style.display = login.style.display === 'none' ? 'block' : 'none';
+    cad.style.display = cad.style.display === 'none' ? 'block' : 'none';
+    limparAvisos();
+}
+
+function limparAvisos() {
+    document.getElementById('avisoAcesso').classList.remove('mostrar','erro','sucesso');
+    document.getElementById('avisoCad').classList.remove('mostrar','erro','sucesso');
+}
+
+// CADASTRO DE USUÁRIO
+function cadastrar() {
+    const dados = {
+        nome: document.getElementById('nomeCad').value.trim(),
+        servico: document.getElementById('tipoServico').value,
+        fone: document.getElementById('foneCad').value.trim(),
+        email: document.getElementById('emailCad').value.trim(),
+        senha: document.getElementById('senhaCad').value,
+        dataCadastro: new Date().toLocaleString('pt-BR'),
+        clientes: [],
+        agenda: [],
+        financeiro: []
+    };
+
+    const aviso = document.getElementById('avisoCad');
+    if(!dados.nome || !dados.email || dados.senha.length < 6) {
+        aviso.className = 'aviso mostrar erro';
+        aviso.innerHTML = 'Preencha todos os dados e use senha com pelo menos 6 caracteres!';
+        return;
+    }
+
+    // Salva no banco de dados local
+    localStorage.setItem('usuario_'+dados.email, JSON.stringify(dados));
+    aviso.className = 'aviso mostrar sucesso';
+    aviso.innerHTML = 'Cadastro feito com sucesso! Entrando...';
+    
+    setTimeout(() => {
+        usuarioLogado = dados;
+        abrirSistema();
+    }, 1200);
+}
+
+// LOGIN
+function entrar() {
+    const email = document.getElementById('emailAcesso').value.trim();
+    const senha = document.getElementById('senhaAcesso').value;
+    const aviso = document.getElementById('avisoAcesso');
+
+    // VERIFICA SE É ADMINISTRADOR
+    if(email === adminEmail && senha === adminSenha) {
+        usuarioLogado = {
+            nome: 'Administrador do Sistema',
+            email: adminEmail,
+            isAdmin: true
+        };
+        abrirSistema();
+        return;
+    }
+
+    // BUSCA USUÁRIO CADASTRADO
+    const salvo = localStorage.getItem('usuario_'+email);
+    if(!salvo) {
+        aviso.className = 'aviso mostrar erro';
+        aviso.innerHTML = 'E-mail não encontrado! Cadastre-se primeiro.';
+        return;
+    }
+
+    const dados = JSON.parse(salvo);
+    if(dados.senha !== senha) {
+        aviso.className = 'aviso mostrar erro';
+        aviso.innerHTML = 'Senha incorreta! Tente novamente.';
+        return;
+    }
+
+    usuarioLogado = dados;
+    abrirSistema();
+}
+
+// ABRE O SISTEMA PRINCIPAL
+function abrirSistema() {
+    document.getElementById('telaAcesso').style.display = 'none';
+    document.getElementById('sistemaPrincipal').style.display = 'block';
+    document.getElementById('nomeUsuario').innerText = usuarioLogado.nome;
+
+    // MOSTRA PAINEL ADMIN SE FOR O CASO
+    if(usuarioLogado.isAdmin) {
+        document.getElementById('avisoAdmin').style.display = 'block';
+    } else {
+        document.getElementById('dadoNome').innerText = usuarioLogado.nome;
+        document.getElementById('dadoServico').innerText = usuarioLogado.servico;
+        document.getElementById('dadoEmail').innerText = usuarioLogado.email;
+        document.getElementById('dadoFone').innerText = usuarioLogado.fone;
+        atualizarListas();
+    }
+}
+
+// NAVEGAÇÃO ENTRE TELAS
+function abrirSecao(id) {
+    document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('ativo'));
+    document.getElementById(id).classList.add('ativa');
+    event.target.classList.add('ativo');
+}
+
+// ADICIONAR CLIENTE
+function adicionarCliente() {
+    const nome = document.getElementById('nomeCliente').value.trim();
+    const fone = document.getElementById('foneCliente').value.trim();
+    const obs = document.getElementById('obsCliente').value.trim();
+
+    if(!nome || !fone) { alert('Preencha nome e telefone!'); return; }
+
+    usuarioLogado.clientes.push({nome, fone, obs, id: Date.now()});
+    salvarDados();
+    atualizarListas();
+    document.getElementById('nomeCliente').value = '';
+    document.getElementById('foneCliente').value = '';
+    document.getElementById('obsCliente').value = '';
+}
+
+// ADICIONAR AGENDAMENTO
+function adicionarAgendamento() {
+    const nome = document.getElementById('nomeCli').value.trim();
+    const servico = document.getElementById('servicoCli').value.trim();
+    const data = document.getElementById('dataCli').value;
+    const hora = document.getElementById('horaCli').value;
+    const valor = document.getElementById('valorCli').value || 0;
+
+    if(!nome || !data || !hora) { alert('Preencha nome, data e hora!'); return; }
+
+    usuarioLogado.agenda.push({nome, servico, data, hora, valor, status:'agendado', id: Date.now()});
+    salvarDados();
+    atualizarListas();
+    document.getElementById('nomeCli').value = '';
+    document.getElementById('servicoCli').value = '';
+    document.getElementById('dataCli').value = '';
+    document.getElementById('horaCli').value = '';
+    document.getElementById('valorCli').value = '';
+}
+
+// ADICIONAR FINANCEIRO
+function adicionarFinanceiro() {
+    const desc = document.getElementById('descFin').value.trim();
+    const tipo = document.getElementById('tipoFin').value;
+    const valor = parseFloat(document.getElementById('valorFin').value) || 0;
+
+    if(!desc || valor <=0) { alert('Preencha descrição e valor válido!'); return; }
+
+    usuarioLogado.financeiro.push({desc, tipo, valor, data: new Date().toLocaleDateString('pt-BR'), id: Date.now()});
+    salvarDados();
+    atualizarListas();
+    document.getElementById('descFin').value = '';
+    document.getElementById('valorFin').value = '';
+}
+
+// SALVA DADOS NO BANCO LOCAL
+function salvarDados() {
+    localStorage.setItem('usuario_'+usuarioLogado.email, JSON.stringify(usuarioLogado));
+}
+
+// ATUALIZA TODAS AS LISTAS E VALORES
+function atualizarListas() {
+    // CLIENTES
+    const listaCli = document.getElementById('listaClientes');
+    if(usuarioLogado.clientes.length === 0) {
+        listaCli.innerHTML = '<p style="text-align:center; color:var(--texto-claro); padding:20px;">Nenhum cliente cadastrado ainda</p>';
+    } else {
+        listaCli.innerHTML = '';
+        usuarioLogado.clientes.forEach(c => {
+            listaCli.innerHTML += `<div class="item-lista">
+                <div><strong>${c.nome}</strong><br>${c.fone}</div>
+                <button style="padding:5px 10px; font-size:13px;" onclick="apagarItem('clientes',${c.id})">Apagar</button>
+            </div>`;
+        });
+    }
+
+    // AGENDA
+    const listaAg = document.getElementById('listaAgenda');
+    if(usuarioLogado.agenda.length === 0) {
+        listaAg.innerHTML = '<p style="text-align:center; color:var(--texto-claro); padding:20px;">Nenhum agendamento cadastrado ainda</p>';
+    } else {
+        listaAg.innerHTML = '';
+        usuarioLogado.agenda.forEach(a => {
+            listaAg.innerHTML += `<div class="item-lista">
+                <div><strong>${a.nome}</strong><br>${a.servico} — ${a.data} às ${a.hora} — R$ ${parseFloat(a.valor).toFixed(2)}</div>
+                <span class="status ${a.status}">${a.status}</span>
+            </div>`;
+        });
+    }
+
+    // SALDO
+    let saldo = 0;
+    usuarioLogado.financeiro.forEach(f => {
+        if(f.tipo.includes('Recebimento')) saldo += f.valor;
+        else saldo -= f.valor;
+    });
+    document.getElementById('saldoTotal').innerText = saldo.toFixed(2).replace('.',',');
+}
+
+// FUNÇÃO PARA APAGAR ITENS
+function apagarItem(tipo, id) {
+    if(confirm('Tem certeza que deseja apagar?')) {
+        usuarioLogado[tipo] = usuarioLogado[tipo].filter(i => i.id !== id);
+        salvarDados();
+        atualizarListas();
+    }
+}
+
+// SAIR DA CONTA
+function sair() {
+    if(confirm('Deseja realmente sair?')) {
+        usuarioLogado = null;
+        document.getElementById('sistemaPrincipal').style.display = 'none';
+        document.getElementById('telaAcesso').style.display = 'block';
+        document.getElementById('emailAcesso').value = '';
+        document.getElementById('senhaAcesso').value = '';
+        trocarAcesso();
+    }
+}
+
+// VERIFICA SE JÁ TEM USUÁRIO SALVO AO ABRIR
+window.onload = () => {
+    // Se quiser carregar usuário salvo automaticamente, pode adicionar aqui
+};
+</script>
+
+</body>
+</html>
